@@ -1,0 +1,9 @@
+.idea/
+.vscode/
+*.exe
+*.test
+coverage.out
+dist/
+tmp/
+data/
+chapters/chapter01/examples/taskctl/data/
