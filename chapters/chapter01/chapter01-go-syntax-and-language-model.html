@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 1 章：Go 完整语法与语言模型</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #5f6f7f;
+      --line: #dce5ee;
+      --paper: #f5f8fb;
+      --panel: #ffffff;
+      --blue: #115f9f;
+      --green: #14745a;
+      --amber: #a46905;
+      --red: #ad382c;
+      --code: #101820;
+      --soft-blue: #edf6ff;
+      --soft-green: #edf8f4;
+      --soft-amber: #fff7e6;
+      --soft-red: #fff1ef;
+      --shadow: 0 16px 42px rgba(22, 34, 48, .08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.72;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      width: min(1220px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header {
+      background:
+        linear-gradient(rgba(255,255,255,.82), rgba(255,255,255,.95)),
+        url("data:image/svg+xml,%3Csvg width='1400' height='760' viewBox='0 0 1400 760' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='1400' height='760' fill='%23eaf3f9'/%3E%3Cg opacity='.54'%3E%3Cpath d='M60 480 C220 210 410 610 620 330 S960 100 1320 360' fill='none' stroke='%23115f9f' stroke-width='34' stroke-linecap='round' opacity='.26'/%3E%3Cpath d='M120 210 C320 80 510 270 690 170 S1020 90 1260 220' fill='none' stroke='%2314745a' stroke-width='22' stroke-linecap='round' opacity='.22'/%3E%3Crect x='860' y='420' width='310' height='160' rx='18' fill='%23ffffff' opacity='.68'/%3E%3Crect x='185' y='395' width='250' height='120' rx='18' fill='%23ffffff' opacity='.54'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero {
+      min-height: 78vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr);
+      gap: 34px;
+      align-items: center;
+      padding: 56px 0 46px;
+    }
+
+    .eyebrow {
+      color: var(--green);
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 920px;
+      font-size: clamp(2.25rem, 4.8vw, 5.1rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 840px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 1.14rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .button.primary {
+      color: #fff;
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .terminal {
+      background: var(--code);
+      color: #e6edf3;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      border: 1px solid #233242;
+      overflow: hidden;
+    }
+
+    .terminal-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      height: 38px;
+      background: #162230;
+      padding: 0 13px;
+      color: #9fb1c4;
+      font-size: .9rem;
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #79c0ff; display: inline-block; }
+    .dot:nth-child(2) { background: #f2cc60; }
+    .dot:nth-child(3) { background: #7ee787; }
+    .terminal pre { margin: 0; border: 0; background: transparent; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, .95);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-inner {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 10px 0;
+    }
+
+    .nav-inner a {
+      white-space: nowrap;
+      color: #2c3d4f;
+      padding: 7px 9px;
+      border-radius: 7px;
+    }
+
+    .nav-inner a:hover {
+      background: #edf3f8;
+      text-decoration: none;
+    }
+
+    main { padding: 38px 0 80px; }
+    section { margin-top: 48px; scroll-margin-top: 72px; }
+    h2 { margin: 0 0 14px; font-size: 1.75rem; line-height: 1.22; letter-spacing: 0; }
+    h3 { margin: 28px 0 10px; font-size: 1.2rem; }
+    h4 { margin: 20px 0 8px; font-size: 1.02rem; }
+    p { margin: 10px 0; }
+
+    .section-lead {
+      max-width: 900px;
+      color: var(--muted);
+      font-size: 1.04rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(22,34,48,.045);
+    }
+
+    .card h3:first-child, .card h4:first-child { margin-top: 0; }
+    .muted { color: var(--muted); }
+
+    .callout {
+      margin-top: 14px;
+      border: 1px solid #b7d5ee;
+      background: var(--soft-blue);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .callout.green { border-color: #abd8c9; background: var(--soft-green); }
+    .callout.warn { border-color: #e5c77f; background: var(--soft-amber); }
+    .callout.danger { border-color: #e1aba3; background: var(--soft-red); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th { background: #edf3f8; }
+    tr:last-child td { border-bottom: 0; }
+
+    code {
+      font-family: "Cascadia Code", Consolas, monospace;
+      background: #e8eef4;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: .95em;
+    }
+
+    pre {
+      background: var(--code);
+      color: #e6edf3;
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      border: 1px solid #26384a;
+      line-height: 1.55;
+    }
+
+    pre code { background: transparent; padding: 0; color: inherit; }
+
+    .path-list { display: grid; gap: 8px; margin-top: 12px; }
+    .path-row {
+      display: grid;
+      grid-template-columns: minmax(260px, .75fr) minmax(0, 1.25fr);
+      gap: 12px;
+      align-items: start;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .check {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--green);
+      border-radius: 8px;
+      padding: 13px;
+    }
+
+    .footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .path-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .grid, .two, .checklist { grid-template-columns: 1fr; }
+      .hero { padding: 38px 0 30px; }
+      h1 { font-size: 2.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap hero">
+      <div>
+        <p class="eyebrow">第 1 章 / 面向有经验程序员的 Go 深度入门</p>
+        <h1>Go 完整语法与语言模型</h1>
+        <p class="lead">
+          你不是零编程基础学习者，所以本章不会停在“这是什么语法”。我们会从大厂后端开发视角，把 Go 的包、导入、声明、类型、格式化输出、控制流、集合、方法、接口、错误、泛型和常见踩坑点讲透，并配套可运行代码、作业、答案和讲解。
+        </p>
+        <div class="actions">
+          <a class="button primary" href="#imports">从导入系统开始</a>
+          <a class="button" href="#code-map">查看代码地图</a>
+          <a class="button" href="assignments/chapter01-practice.html">作业</a>
+          <a class="button" href="assignments/chapter01-solutions.html">答案讲解</a>
+        </div>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>本章验收命令</span></div>
+        <pre><code>go test ./...
+go vet ./...
+go run ./chapters/chapter01/examples/basics
+go run ./chapters/chapter01/examples/taskctl add "学习 Go import"
+go run ./chapters/chapter01/examples/taskctl list</code></pre>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="wrap nav-inner">
+      <a href="#mindset">定位</a>
+      <a href="#program">程序结构</a>
+      <a href="#imports">导入系统</a>
+      <a href="#decl">声明</a>
+      <a href="#types">类型</a>
+      <a href="#fmt">格式化</a>
+      <a href="#control">控制流</a>
+      <a href="#collections">集合</a>
+      <a href="#struct-pointer">结构体指针</a>
+      <a href="#functions">函数方法</a>
+      <a href="#interfaces">接口</a>
+      <a href="#errors">错误</a>
+      <a href="#generics">泛型</a>
+      <a href="#backend">后端经验</a>
+      <a href="#code-map">代码</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section id="mindset">
+      <h2>0. 本章定位：你要从“会写语法”到“能进后端代码库”</h2>
+      <p class="section-lead">
+        Go 的语法表面很少，但真实后端代码里的难点不在关键字数量，而在边界判断：什么时候值复制，什么时候用指针，接口放在哪里，错误在哪一层包装，导入路径为什么找不到，slice 为什么被意外修改，map 为什么线上 panic。
+      </p>
+      <div class="grid">
+        <div class="card">
+          <h3>语法要完整</h3>
+          <p>本章覆盖日常后端开发会遇到的语法写法和变体，不只给最短示例。</p>
+        </div>
+        <div class="card">
+          <h3>经验要落地</h3>
+          <p>每个部分都说明常见坑、团队代码审查关注点和推荐实践。</p>
+        </div>
+        <div class="card">
+          <h3>代码要能跑</h3>
+          <p>章节目录下有语法巡览、任务 CLI、配置解析、泛型集合和对应测试。</p>
+        </div>
+      </div>
+      <div class="callout green">
+        <strong>核心心法：</strong>Go 后端不是靠复杂抽象取胜，而是靠边界清晰、失败可见、并发可控、代码容易被下一个人维护。
+      </div>
+    </section>
+
+    <section id="program">
+      <h2>1. 程序结构：文件、目录、package、main</h2>
+      <p>最小可执行程序：</p>
+      <pre><code>package main
+
+import "fmt"
+
+func main() {
+    fmt.Println("hello, Go")
+}</code></pre>
+      <p>Go 的编译单位不是单个文件，而是 package。通常一个目录就是一个 package，同一目录下的非测试 `.go` 文件必须声明同一个 package。</p>
+      <table>
+        <thead><tr><th>元素</th><th>含义</th><th>后端工作里的影响</th></tr></thead>
+        <tbody>
+          <tr><td><code>package main</code></td><td>可执行程序入口包</td><td>一般放在命令入口目录，例如 <code>cmd/server</code> 或本章的 <code>examples/taskctl</code>。</td></tr>
+          <tr><td><code>func main()</code></td><td>进程入口</td><td>只负责组装依赖、读取配置、启动服务；业务逻辑不要堆在这里。</td></tr>
+          <tr><td>普通 package</td><td>库包</td><td>承载业务能力，例如 <code>task</code> 包、<code>config</code> 包。</td></tr>
+          <tr><td><code>xxx_test.go</code></td><td>测试文件</td><td>可以用同包测试，也可以用 <code>xxx_test</code> 做外部视角测试。</td></tr>
+        </tbody>
+      </table>
+      <h3>同包测试和外部包测试</h3>
+      <pre><code>// task_test.go
+package task // 可以访问未导出名字，适合白盒测试
+
+// 或者：
+package task_test // 只能访问导出 API，更像真实调用方</code></pre>
+      <div class="callout warn">
+        <strong>经验：</strong>业务包优先写外部包测试，倒逼 API 清晰；复杂内部算法可以用同包测试覆盖未导出细节。
+      </div>
+    </section>
+
+    <section id="imports">
+      <h2>2. import 系统：标准库、本地包、第三方包、路径陷阱</h2>
+      <p class="section-lead">
+        很多 Go 新手第一个真实坑不是语法，而是 “package not found”。Go 的 import 不是文件路径随便写，而是 module path + package 子路径。
+      </p>
+
+      <h3>2.1 标准库导入</h3>
+      <pre><code>import (
+    "context"
+    "encoding/json"
+    "errors"
+    "fmt"
+    "net/http"
+    "time"
+)</code></pre>
+      <p>标准库路径没有域名，也不需要写版本。Go 会从 GOROOT 中查找。</p>
+
+      <h3>2.2 本仓库包导入</h3>
+      <p>本仓库的 <code>go.mod</code> 是：</p>
+      <pre><code>module github.com/Cmoon-cyl/go-agent-backend-course
+
+go 1.26</code></pre>
+      <p>所以本地包导入要从 module path 开始：</p>
+      <pre><code>import "github.com/Cmoon-cyl/go-agent-backend-course/chapters/chapter01/examples/sets"</code></pre>
+      <p>这看起来像 GitHub URL，但编译时优先按当前 module 内的目录解析。不是每次 import 都要联网。</p>
+
+      <h3>2.3 第三方包导入</h3>
+      <pre><code>import "github.com/cloudwego/hertz/pkg/app"</code></pre>
+      <p>第三方包会记录在 <code>go.mod</code> 和 <code>go.sum</code>。现代 Go 不应该手动编辑 GOPATH 目录来管理依赖。</p>
+
+      <h3>2.4 import 分组、别名、匿名导入、点导入</h3>
+      <pre><code>import (
+    "fmt"          // 标准库
+    "net/http"
+
+    taskpkg "github.com/Cmoon-cyl/go-agent-backend-course/chapters/chapter01/examples/taskctl/task"
+
+    _ "github.com/lib/pq" // 匿名导入：只执行 init，常见于数据库驱动注册
+    . "math"             // 点导入：不推荐，测试特殊场景除外
+)</code></pre>
+      <table>
+        <thead><tr><th>写法</th><th>用途</th><th>建议</th></tr></thead>
+        <tbody>
+          <tr><td><code>taskpkg "..."</code></td><td>别名导入，解决包名冲突或提升可读性</td><td>可以用，但不要滥用。</td></tr>
+          <tr><td><code>_ "..."</code></td><td>只执行被导入包的 <code>init</code></td><td>数据库驱动等注册型包常见，业务代码少用。</td></tr>
+          <tr><td><code>. "..."</code></td><td>把导入包的导出名字直接放入当前文件作用域</td><td>生产代码基本不要用，会破坏可读性。</td></tr>
+        </tbody>
+      </table>
+
+      <h3>2.5 Go 不推荐相对导入</h3>
+      <pre><code>// 不推荐，也通常不该在 module 项目里这样写
+import "../sets"</code></pre>
+      <p>Go module 项目里应该使用完整 module import path。相对导入会让代码难以在 CI、IDE、多人协作和重构中保持稳定。</p>
+
+      <h3>2.6 import cycle：后端项目最常见结构性错误</h3>
+      <pre><code>package service imports repository
+package repository imports service
+import cycle not allowed</code></pre>
+      <p>Go 禁止循环导入。大型后端项目里，一旦出现循环导入，通常说明包边界设计错了。</p>
+      <div class="callout danger">
+        <strong>解决经验：</strong>不要互相引用。把共享类型下沉到更底层的小包，或者把接口定义在调用方，让依赖方向单向流动。
+      </div>
+
+      <h3>2.7 internal 包规则</h3>
+      <p><code>internal/</code> 下面的包只能被父目录树内的代码导入。它是 Go 官方提供的可见性边界。</p>
+      <pre><code>myrepo/
+  internal/auth       // 只能被 myrepo 内部导入
+  cmd/server
+  pkg/client</code></pre>
+      <p>第 2 章会系统讲项目结构，本章先记住：不要把所有东西都放进 <code>pkg</code> 暴露出去。</p>
+    </section>
+
+    <section id="decl">
+      <h2>3. 声明：var、const、type、短变量声明</h2>
+      <p>Go 的声明方式很多，区别不只是语法风格，也表达作用域、可变性和初始化意图。</p>
+      <h3>3.1 var 的几种写法</h3>
+      <pre><code>var a int                 // 零值 0
+var b int = 10            // 显式类型和初值
+var c = 10                // 类型推断为 int
+var name, age = "CMoon", 24
+
+var (
+    host = "127.0.0.1"
+    port = 8080
+    debug bool
+)</code></pre>
+      <h3>3.2 短变量声明 :=</h3>
+      <pre><code>func load() error {
+    cfg, err := readConfig()
+    if err != nil {
+        return err
+    }
+    fmt.Println(cfg)
+    return nil
+}</code></pre>
+      <p><code>:=</code> 只能在函数内部使用。它至少要声明一个新变量：</p>
+      <pre><code>cfg, err := readConfig()
+cfg, err = readConfigAgain() // 第二次不能再用 :=，因为没有新变量</code></pre>
+      <div class="callout warn">
+        <strong>踩坑：</strong>短变量声明可能导致变量遮蔽。尤其是 <code>err</code>、<code>ctx</code>、<code>cancel</code>，在复杂函数里要小心。
+      </div>
+
+      <h3>3.3 const 与 iota</h3>
+      <pre><code>const defaultTimeout = 3
+
+type Status int
+
+const (
+    StatusUnknown Status = iota
+    StatusTodo
+    StatusDone
+)</code></pre>
+      <p><code>iota</code> 适合稳定的枚举值，但后端 API 返回给前端或跨服务传输时，经常更偏好 string 枚举，因为可读、兼容性更好。</p>
+      <pre><code>type TaskStatus string
+
+const (
+    TaskStatusTodo TaskStatus = "todo"
+    TaskStatusDone TaskStatus = "done"
+)</code></pre>
+    </section>
+
+    <section id="types">
+      <h2>4. 类型系统：定义类型、别名、零值、转换</h2>
+      <h3>4.1 定义新类型 vs 类型别名</h3>
+      <pre><code>type UserID string    // 新类型，和 string 是不同类型
+type Byte = uint8     // 类型别名，byte 就是 uint8</code></pre>
+      <table>
+        <thead><tr><th>写法</th><th>含义</th><th>使用场景</th></tr></thead>
+        <tbody>
+          <tr><td><code>type UserID string</code></td><td>定义新类型</td><td>表达领域语义，避免把 userID、taskID、tenantID 混用。</td></tr>
+          <tr><td><code>type MyString = string</code></td><td>别名</td><td>迁移 API、兼容旧包，业务代码少用。</td></tr>
+        </tbody>
+      </table>
+
+      <h3>4.2 Go 没有隐式数值转换</h3>
+      <pre><code>var n int = 10
+var f float64 = float64(n)</code></pre>
+      <p>后端代码处理金额、计数、分页、时间戳时，显式转换可以避免很多隐性 bug。</p>
+
+      <h3>4.3 string、byte、rune</h3>
+      <pre><code>s := "飞书"
+fmt.Println(len(s))                    // 6，字节数
+fmt.Println(utf8.RuneCountInString(s)) // 2，rune 数
+
+for i, r := range s {
+    fmt.Printf("byteIndex=%d rune=%c\n", i, r)
+}</code></pre>
+      <p>在后端里，HTTP body、文件、序列化 buffer 常用 <code>[]byte</code>；业务文本、日志字段、ID 通常用 <code>string</code>。</p>
+    </section>
+
+    <section id="fmt">
+      <h2>5. 格式化输出：fmt、日志和调试习惯</h2>
+      <p>Go 的 <code>fmt</code> 在教学、CLI、测试失败消息里非常常用。生产服务日志后续会用结构化日志，但你仍然需要熟练掌握格式化动词。</p>
+      <table>
+        <thead><tr><th>动词</th><th>含义</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><code>%v</code></td><td>默认格式</td><td><code>fmt.Printf("%v", task)</code></td></tr>
+          <tr><td><code>%+v</code></td><td>struct 带字段名</td><td>调试结构体常用</td></tr>
+          <tr><td><code>%#v</code></td><td>Go 语法表示</td><td>测试失败时很有用</td></tr>
+          <tr><td><code>%s</code></td><td>字符串</td><td><code>fmt.Sprintf("id=%s", id)</code></td></tr>
+          <tr><td><code>%d</code></td><td>十进制整数</td><td>分页、计数、状态码</td></tr>
+          <tr><td><code>%q</code></td><td>带引号字符串或 rune</td><td>看空格、转义字符很有用</td></tr>
+          <tr><td><code>%T</code></td><td>类型</td><td>调试 interface 动态类型</td></tr>
+          <tr><td><code>%w</code></td><td>错误包装</td><td>只能用于 <code>fmt.Errorf</code></td></tr>
+        </tbody>
+      </table>
+      <pre><code>fmt.Printf("task=%+v\n", task)
+fmt.Printf("raw title=%q\n", title)
+return fmt.Errorf("保存任务 %d: %w", id, err)</code></pre>
+      <div class="callout warn">
+        <strong>后端经验：</strong>调试时可以用 <code>fmt</code>，生产服务不要到处 <code>fmt.Println</code>。日志应该结构化、带 request_id/trace_id，并在边界层集中处理。
+      </div>
+    </section>
+
+    <section id="control">
+      <h2>6. 控制流：if、for、range、switch、defer</h2>
+      <h3>6.1 if 的短语句</h3>
+      <pre><code>if task, ok := store.Get(id); ok {
+    return task, nil
+}
+
+if err := cfg.Validate(); err != nil {
+    return fmt.Errorf("校验配置: %w", err)
+}</code></pre>
+      <p>短语句能缩小变量作用域，让错误处理更贴近调用点。</p>
+
+      <h3>6.2 for 的三种形态</h3>
+      <pre><code>for i := 0; i &lt; 10; i++ {
+    fmt.Println(i)
+}
+
+for scanner.Scan() {
+    fmt.Println(scanner.Text())
+}
+
+for {
+    // worker loop
+}</code></pre>
+
+      <h3>6.3 range 的常见写法和坑</h3>
+      <pre><code>for i, item := range items {
+    fmt.Println(i, item)
+}
+
+for _, item := range items {
+    fmt.Println(item)
+}
+
+for key, value := range m {
+    fmt.Println(key, value)
+}</code></pre>
+      <div class="callout danger">
+        <strong>坑：</strong>map 遍历顺序不稳定。不要把 map 遍历结果直接用于需要稳定顺序的响应、测试断言或签名计算。需要稳定顺序时先取 key 再排序。
+      </div>
+
+      <h3>6.4 switch：不止是 if-else 替代</h3>
+      <pre><code>switch status {
+case StatusTodo:
+    return "待处理"
+case StatusDone:
+    return "已完成"
+default:
+    return "未知"
+}</code></pre>
+      <p>多个 case 可以合并：</p>
+      <pre><code>switch code {
+case 400, 401, 403:
+    return "client error"
+case 500, 502, 503:
+    return "server error"
+}</code></pre>
+      <p>switch 可以没有表达式，适合替代复杂 if-else：</p>
+      <pre><code>switch {
+case score &gt;= 90:
+    return "A"
+case score &gt;= 80:
+    return "B"
+default:
+    return "C"
+}</code></pre>
+      <p>type switch 用于判断 interface 动态类型：</p>
+      <pre><code>func normalize(v any) string {
+    switch x := v.(type) {
+    case string:
+        return strings.TrimSpace(x)
+    case fmt.Stringer:
+        return x.String()
+    default:
+        return fmt.Sprintf("%v", x)
+    }
+}</code></pre>
+      <div class="callout warn">
+        <strong>经验：</strong>Go 的 switch 默认不 fallthrough。如果你真的写 <code>fallthrough</code>，代码审查时通常需要解释原因。
+      </div>
+
+      <h3>6.5 defer：资源释放和边界清理</h3>
+      <pre><code>f, err := os.Open(path)
+if err != nil {
+    return err
+}
+defer f.Close()</code></pre>
+      <p><code>defer</code> 参数会立即求值，函数返回时执行。循环里频繁 defer 要谨慎，可能导致资源迟迟不释放。</p>
+    </section>
+
+    <section id="collections">
+      <h2>7. Array、Slice、Map：后端最常用也最容易错的基础结构</h2>
+      <h3>7.1 slice 的长度、容量和所有权</h3>
+      <pre><code>xs := make([]int, 0, 8) // len=0 cap=8
+xs = append(xs, 1, 2, 3)
+
+view := xs[:2]          // 共享底层数组
+copyOfView := append([]int(nil), view...) // 独立副本</code></pre>
+      <p>函数返回 slice 时要想清楚调用方是否可以修改底层数组。后端里读取缓存、配置、权限列表时尤其常见。</p>
+      <div class="callout danger">
+        <strong>坑：</strong>把大 slice 切出很小一段长期保存，会让整个底层数组无法 GC。需要长期保存小片段时复制一份。
+      </div>
+
+      <h3>7.2 map 的 nil、写入和并发</h3>
+      <pre><code>var m map[string]int
+fmt.Println(m["go"]) // 读 nil map 可以，返回零值
+// m["go"] = 1      // panic: assignment to entry in nil map
+
+m = make(map[string]int)
+m["go"] = 1</code></pre>
+      <p>普通 map 不是并发安全的。并发章节会讲 mutex、sync.Map 和 channel 所有权模型。</p>
+    </section>
+
+    <section id="struct-pointer">
+      <h2>8. Struct、Pointer、Receiver：别把 Go 写成 Java 类</h2>
+      <p>struct 是值类型。赋值会复制。指针用于表达共享身份、可变性或避免大对象复制。</p>
+      <pre><code>type User struct {
+    ID   string
+    Name string
+}
+
+func (u *User) Rename(name string) {
+    u.Name = strings.TrimSpace(name)
+}
+
+func (u User) DisplayName() string {
+    if u.Name == "" {
+        return "anonymous"
+    }
+    return u.Name
+}</code></pre>
+      <table>
+        <thead><tr><th>选择</th><th>适合场景</th><th>代码审查会问什么</th></tr></thead>
+        <tbody>
+          <tr><td>值 receiver</td><td>小对象、不可变语义、快照语义</td><td>复制是否符合预期？后续是否会加 mutex 或大字段？</td></tr>
+          <tr><td>指针 receiver</td><td>需要修改、大对象、共享身份</td><td>nil receiver 是否可能？并发修改是否安全？</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="functions">
+      <h2>9. 函数、闭包、可变参数、方法</h2>
+      <h3>9.1 多返回值</h3>
+      <pre><code>func ParsePort(raw string) (int, error) {
+    port, err := strconv.Atoi(raw)
+    if err != nil {
+        return 0, fmt.Errorf("解析端口: %w", err)
+    }
+    return port, nil
+}</code></pre>
+      <h3>9.2 可变参数</h3>
+      <pre><code>func NewSet[T comparable](values ...T) Set[T] {
+    // values 在函数内是 []T
+}</code></pre>
+      <h3>9.3 闭包</h3>
+      <pre><code>func MakeCounter() func() int {
+    n := 0
+    return func() int {
+        n++
+        return n
+    }
+}</code></pre>
+      <p>闭包在中间件、回调、测试桩里很常见。并发场景下捕获循环变量要谨慎。</p>
+    </section>
+
+    <section id="interfaces">
+      <h2>10. Interface：隐式实现、小接口、依赖倒置</h2>
+      <p>本章任务管理器的核心接口：</p>
+      <pre><code>type Store interface {
+    NextID(ctx context.Context) (int, error)
+    Save(ctx context.Context, task Task) error
+    Get(ctx context.Context, id int) (Task, bool, error)
+    List(ctx context.Context) ([]Task, error)
+}</code></pre>
+      <p><code>Service</code> 不关心任务存在内存、JSON 文件、MySQL 还是 RPC 服务里。它只依赖自己需要的能力。</p>
+      <div class="checklist">
+        <div class="check">接口通常由调用方定义，而不是实现方提前定义一个巨大接口。</div>
+        <div class="check">不要为了“未来可能有多个实现”过早抽象。</div>
+        <div class="check">接口越小，mock 越简单，依赖方向越清楚。</div>
+        <div class="check">返回 interface 之前先想想能不能返回具体类型。</div>
+      </div>
+      <h3>nil interface 坑</h3>
+      <pre><code>var p *MyError = nil
+var err error = p
+fmt.Println(err == nil) // false</code></pre>
+      <p>interface 值包含动态类型和动态值。只有两者都为空时，interface 才等于 nil。</p>
+    </section>
+
+    <section id="errors">
+      <h2>11. 错误处理：业务后端必须写清楚失败路径</h2>
+      <h3>11.1 哨兵错误、包装和判断</h3>
+      <pre><code>var ErrNotFound = errors.New("task not found")
+
+return fmt.Errorf("%w: %d", ErrNotFound, id)
+
+if errors.Is(err, ErrNotFound) {
+    // 转成 404 或业务错误码
+}</code></pre>
+      <h3>11.2 自定义错误类型</h3>
+      <pre><code>type ValidationError struct {
+    Field string
+    Reason string
+}
+
+func (e ValidationError) Error() string {
+    return e.Field + ": " + e.Reason
+}</code></pre>
+      <h3>11.3 哪一层 log</h3>
+      <p>一般原则：底层返回错误并补上下文，入口边界层统一记录日志和转换响应。不要每一层都 log，否则线上会出现同一个错误刷屏三四次。</p>
+      <div class="callout green">
+        <strong>后端最佳实践：</strong>错误链用于程序判断，日志用于人类排障，错误码用于 API 契约。不要把三件事混成一个字符串。
+      </div>
+    </section>
+
+    <section id="generics">
+      <h2>12. 泛型：现代 Go 该会，但不要炫技</h2>
+      <p>本章 <code>Set[T comparable]</code> 是泛型的好场景，因为集合算法不关心 T 的具体业务含义。</p>
+      <pre><code>type Set[T comparable] struct {
+    items map[T]struct{}
+}
+
+func New[T comparable](values ...T) Set[T] {
+    s := Set[T]{items: make(map[T]struct{}, len(values))}
+    for _, value := range values {
+        s.Add(value)
+    }
+    return s
+}</code></pre>
+      <table>
+        <thead><tr><th>适合泛型</th><th>不适合泛型</th></tr></thead>
+        <tbody>
+          <tr><td>Set、Stack、Queue、Cache</td><td>只是为了少写几行重复业务代码</td></tr>
+          <tr><td>算法和具体类型无关</td><td>业务规则依赖具体字段</td></tr>
+          <tr><td>测试辅助函数</td><td>接口更能表达行为</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="backend">
+      <h2>13. 资深后端开发经验：第 1 章就要养成的习惯</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>main 只组装，不写业务</h3>
+          <p>读取配置、构造依赖、启动服务可以在 main；业务规则应该进 service/package，方便测试。</p>
+        </div>
+        <div class="card">
+          <h3>接口放调用方</h3>
+          <p>调用方需要什么能力，就定义什么接口。这样不会被实现方的所有方法绑架。</p>
+        </div>
+        <div class="card">
+          <h3>错误越往上越有上下文</h3>
+          <p>底层错误告诉你发生了什么，上层包装告诉你在做什么时发生。</p>
+        </div>
+        <div class="card">
+          <h3>slice/map 要考虑所有权</h3>
+          <p>返回内部 slice/map 时，调用方可能修改你的内部状态。需要快照就 copy。</p>
+        </div>
+        <div class="card">
+          <h3>测试从 API 行为出发</h3>
+          <p>不要只测实现细节。业务包优先写能表达真实调用方式的测试。</p>
+        </div>
+        <div class="card">
+          <h3>少用全局变量</h3>
+          <p>全局状态会污染测试、配置和并发。后续服务代码尽量通过构造函数注入依赖。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="code-map">
+      <h2>14. 本章代码地图与学习顺序</h2>
+      <p class="section-lead">本章所有内容都在 <code>chapters/chapter01</code> 下。建议按照下面顺序学习。</p>
+      <div class="path-list">
+        <div class="path-row"><code>chapter01-go-syntax-and-language-model.html</code><span>本讲义。先通读，遇到代码路径就打开对应文件。</span></div>
+        <div class="path-row"><code>examples/basics</code><span>语法巡览：变量、字符串、slice、map、struct、pointer、interface、error、泛型。</span></div>
+        <div class="path-row"><code>examples/taskctl</code><span>主线项目：任务管理 CLI，展示 service、store interface、文件存储和错误处理。</span></div>
+        <div class="path-row"><code>examples/config</code><span>配置解析：JSON、默认值、校验、错误包装。</span></div>
+        <div class="path-row"><code>examples/sets</code><span>泛型集合：<code>Set[T comparable]</code> 和测试。</span></div>
+        <div class="path-row"><code>assignments/chapter01-practice.html</code><span>循序渐进作业。</span></div>
+        <div class="path-row"><code>assignments/chapter01-solutions.html</code><span>答案与讲解。建议做完后再看。</span></div>
+      </div>
+      <h3>验收命令</h3>
+      <pre><code>go test ./...
+go vet ./...
+go run ./chapters/chapter01/examples/basics
+go run ./chapters/chapter01/examples/taskctl add "学习 Go"
+go run ./chapters/chapter01/examples/taskctl list</code></pre>
+    </section>
+
+    <p class="footer">
+      第 2 章会在这个基础上进入 Go Modules、Workspace、后端项目结构、工具链和代码规范。第 1 章先把语言本体、常见坑和后端思维打牢。
+    </p>
+  </main>
+</body>
+</html>

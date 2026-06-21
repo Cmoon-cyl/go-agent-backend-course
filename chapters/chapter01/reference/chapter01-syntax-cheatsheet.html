@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 1 章 Go 语法速查表</title>
+  <style>
+    body { font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif; margin:0; background:#f6f8fb; color:#17202a; line-height:1.7; }
+    main { width:min(1120px, calc(100% - 32px)); margin:0 auto; padding:42px 0; }
+    h1 { margin-top:0; }
+    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid #dce4ee; border-radius:8px; overflow:hidden; }
+    th, td { padding:12px; border-bottom:1px solid #dce4ee; text-align:left; vertical-align:top; }
+    th { background:#edf3f8; }
+    code { background:#e8eef4; padding:2px 5px; border-radius:4px; font-family:"Cascadia Code",Consolas,monospace; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>第 1 章 Go 语法速查表</h1>
+    <table>
+      <thead><tr><th>主题</th><th>写法</th><th>经验</th></tr></thead>
+      <tbody>
+        <tr><td>本地包导入</td><td><code>import "module/path/subpkg"</code></td><td>module 项目里不要写相对导入。</td></tr>
+        <tr><td>短变量声明</td><td><code>x := 1</code></td><td>只能函数内使用，注意变量遮蔽。</td></tr>
+        <tr><td>新类型</td><td><code>type UserID string</code></td><td>表达领域语义，避免不同 ID 混用。</td></tr>
+        <tr><td>slice 复制</td><td><code>dst := append([]T(nil), src...)</code></td><td>避免修改调用方底层数组。</td></tr>
+        <tr><td>map 读取</td><td><code>v, ok := m[k]</code></td><td>区分缺失和零值。</td></tr>
+        <tr><td>稳定 map 输出</td><td>取 key，排序，再输出</td><td>签名、测试、缓存 key 必须稳定。</td></tr>
+        <tr><td>switch 区间</td><td><code>switch { case x &gt; 0: }</code></td><td>比长 if-else 更清楚。</td></tr>
+        <tr><td>错误包装</td><td><code>fmt.Errorf("保存: %w", err)</code></td><td>保留错误链，供上层判断。</td></tr>
+        <tr><td>小接口</td><td><code>type Getter interface { Get(...) }</code></td><td>调用方定义自己需要的能力。</td></tr>
+        <tr><td>泛型集合</td><td><code>type Set[T comparable]</code></td><td>容器和通用算法适合泛型。</td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

@@ -6,7 +6,7 @@
 
 课程按章节组织。每个章节目录内部包含：
 
-- `index.html`：本章主教程，中文、可视化、内容完整
+- `chapterXX-*.html`：本章主教程，中文、可视化、内容完整
 - `examples/`：本章可运行示例代码
 - `assignments/`：本章作业说明
 - `reference/`：速查表或补充资料
@@ -22,19 +22,25 @@ chapters/chapter01/
 打开主教程：
 
 ```text
-chapters/chapter01/index.html
+chapters/chapter01/chapter01-go-syntax-and-language-model.html
 ```
 
 打开作业：
 
 ```text
-chapters/chapter01/assignments/README.html
+chapters/chapter01/assignments/chapter01-practice.html
 ```
 
 打开速查表：
 
 ```text
-chapters/chapter01/reference/syntax-cheatsheet.html
+chapters/chapter01/reference/chapter01-syntax-cheatsheet.html
+```
+
+打开作业答案与讲解：
+
+```text
+chapters/chapter01/assignments/chapter01-solutions.html
 ```
 
 ## 本地运行

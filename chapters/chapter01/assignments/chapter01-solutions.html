@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 1 章作业答案与讲解</title>
+  <style>
+    :root { --ink:#17202a; --muted:#647282; --line:#dce4ee; --paper:#f6f8fb; --blue:#115f9f; --green:#14745a; --code:#101820; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif; background:var(--paper); color:var(--ink); line-height:1.72; }
+    main { width:min(1100px, calc(100% - 32px)); margin:0 auto; padding:46px 0 70px; }
+    h1 { margin:0; font-size:clamp(2rem,4vw,4rem); line-height:1.08; letter-spacing:0; }
+    h2 { margin:34px 0 12px; font-size:1.55rem; }
+    h3 { margin:22px 0 8px; font-size:1.12rem; }
+    p { margin:10px 0; color:var(--muted); }
+    section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:20px; margin-top:18px; box-shadow:0 10px 30px rgba(23,32,42,.05); }
+    code { font-family:"Cascadia Code",Consolas,monospace; background:#e8eef4; padding:2px 5px; border-radius:4px; }
+    pre { background:var(--code); color:#e6edf3; border-radius:8px; padding:16px; overflow-x:auto; border:1px solid #26384a; }
+    pre code { background:transparent; padding:0; color:inherit; }
+    .tag { display:inline-block; color:var(--green); font-weight:800; margin-bottom:12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="tag">Chapter 01 Solutions</span>
+    <h1>第 1 章作业答案与讲解</h1>
+    <p>这不是唯一答案，而是符合 Go 后端习惯的一组参考写法。重点看每段代码后面的解释。</p>
+
+    <section>
+      <h2>作业 2：HTTP 状态码分类</h2>
+      <pre><code>func ClassifyHTTPStatus(code int) string {
+    switch {
+    case code &gt;= 200 &amp;&amp; code &lt;= 299:
+        return "success"
+    case code &gt;= 300 &amp;&amp; code &lt;= 399:
+        return "redirect"
+    case code &gt;= 400 &amp;&amp; code &lt;= 499:
+        return "client_error"
+    case code &gt;= 500 &amp;&amp; code &lt;= 599:
+        return "server_error"
+    default:
+        return "unknown"
+    }
+}</code></pre>
+      <p>这里用无表达式 switch 比连续 if-else 更清晰。每个 case 是一个布尔表达式，适合区间判断。</p>
+    </section>
+
+    <section>
+      <h2>作业 3：TopN 不修改输入 slice</h2>
+      <pre><code>func TopN(scores []int, n int) []int {
+    if n &lt;= 0 {
+        return nil
+    }
+
+    copied := append([]int(nil), scores...)
+    sort.Slice(copied, func(i, j int) bool {
+        return copied[i] &gt; copied[j]
+    })
+    if n &gt; len(copied) {
+        n = len(copied)
+    }
+    return copied[:n]
+}</code></pre>
+      <p>关键点是先复制再排序。直接排序入参会修改调用方持有的底层数组，这是 Go slice 最常见的业务 bug 之一。</p>
+    </section>
+
+    <section>
+      <h2>作业 4：map 稳定输出</h2>
+      <pre><code>func FormatLabels(labels map[string]string) string {
+    if len(labels) == 0 {
+        return ""
+    }
+
+    keys := make([]string, 0, len(labels))
+    for key := range labels {
+        keys = append(keys, key)
+    }
+    sort.Strings(keys)
+
+    parts := make([]string, 0, len(keys))
+    for _, key := range keys {
+        parts = append(parts, key+"="+labels[key])
+    }
+    return strings.Join(parts, ",")
+}</code></pre>
+      <p>Go map 遍历顺序不稳定。日志字段、签名、测试断言、缓存 key 都不能依赖 map 原始遍历顺序。</p>
+    </section>
+
+    <section>
+      <h2>作业 7：泛型 Stack</h2>
+      <pre><code>type Stack[T any] struct {
+    items []T
+}
+
+func (s *Stack[T]) Push(v T) {
+    s.items = append(s.items, v)
+}
+
+func (s *Stack[T]) Pop() (T, bool) {
+    var zero T
+    if len(s.items) == 0 {
+        return zero, false
+    }
+    last := len(s.items) - 1
+    v := s.items[last]
+    s.items = s.items[:last]
+    return v, true
+}
+
+func (s *Stack[T]) Peek() (T, bool) {
+    var zero T
+    if len(s.items) == 0 {
+        return zero, false
+    }
+    return s.items[len(s.items)-1], true
+}
+
+func (s *Stack[T]) Len() int {
+    return len(s.items)
+}</code></pre>
+      <p><code>Push</code> 和 <code>Pop</code> 都要修改 slice header，所以 receiver 应该是指针。空栈返回零值和 false，是 Go 常见的 “value, ok” 风格。</p>
+    </section>
+
+    <section>
+      <h2>作业 8：代码审查重写</h2>
+      <pre><code>var ErrEmptyItem = errors.New("empty item")
+
+func Process(items []string) (string, error) {
+    parts := make([]string, 0, len(items))
+    for _, item := range items {
+        item = strings.TrimSpace(item)
+        if item == "" {
+            return "", ErrEmptyItem
+        }
+        parts = append(parts, item)
+    }
+    return strings.Join(parts, ","), nil
+}</code></pre>
+      <p>重写点：普通输入错误不要 panic；使用 range；用 <code>strings.Join</code> 避免循环拼接；返回 error 让调用方决定如何处理失败。</p>
+    </section>
+
+    <section>
+      <h2>代码审查清单</h2>
+      <ul>
+        <li>错误是否可判断，而不是只剩字符串？</li>
+        <li>slice/map 是否泄漏内部可变状态？</li>
+        <li>map 输出是否需要稳定顺序？</li>
+        <li>接口是否太大，是否应该放到调用方？</li>
+        <li>main 是否混入业务逻辑？</li>
+        <li>测试是否覆盖边界条件和失败路径？</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

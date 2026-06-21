@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 1 章作业：Go 完整语法训练</title>
+  <style>
+    :root { --ink:#17202a; --muted:#647282; --line:#dce4ee; --paper:#f6f8fb; --blue:#115f9f; --green:#14745a; --amber:#a46905; --code:#101820; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Segoe UI","Microsoft YaHei",Arial,sans-serif; background:var(--paper); color:var(--ink); line-height:1.72; }
+    main { width:min(1100px, calc(100% - 32px)); margin:0 auto; padding:46px 0 70px; }
+    h1 { margin:0; font-size:clamp(2rem,4vw,4rem); line-height:1.08; letter-spacing:0; }
+    h2 { margin:34px 0 12px; font-size:1.55rem; }
+    h3 { margin:22px 0 8px; font-size:1.12rem; }
+    p { margin:10px 0; color:var(--muted); }
+    a { color:var(--blue); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:20px; margin-top:18px; box-shadow:0 10px 30px rgba(23,32,42,.05); }
+    .tag { display:inline-block; color:var(--green); font-weight:800; margin-bottom:12px; }
+    .level { color:#fff; background:var(--blue); border-radius:999px; padding:3px 9px; font-size:.85rem; }
+    .level.plus { background:var(--amber); }
+    code { font-family:"Cascadia Code",Consolas,monospace; background:#e8eef4; padding:2px 5px; border-radius:4px; }
+    pre { background:var(--code); color:#e6edf3; border-radius:8px; padding:16px; overflow-x:auto; border:1px solid #26384a; }
+    pre code { background:transparent; padding:0; color:inherit; }
+    ul { padding-left:22px; }
+    li { margin:6px 0; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .box { border:1px solid var(--line); border-radius:8px; padding:14px; background:#f9fbfd; }
+    @media (max-width:780px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="tag">Chapter 01 Practice</span>
+    <h1>第 1 章作业：从语法掌握到后端可用</h1>
+    <p>这些作业按难度递进。不要只看答案，建议先自己写，再打开 <a href="chapter01-solutions.html">答案与讲解</a> 对照。</p>
+
+    <section>
+      <h2><span class="level">基础</span> 作业 1：声明、类型和格式化输出</h2>
+      <p>新建 <code>chapters/chapter01/work/profile</code>，写一个程序输出用户资料。</p>
+      <h3>要求</h3>
+      <ul>
+        <li>定义新类型 <code>UserID string</code>，不要直接用 string 表示用户 ID。</li>
+        <li>使用 <code>var (...)</code> 分组声明至少 3 个变量。</li>
+        <li>使用 <code>const</code> 定义默认地区。</li>
+        <li>用 <code>%v</code>、<code>%+v</code>、<code>%#v</code>、<code>%T</code>、<code>%q</code> 各输出一次。</li>
+      </ul>
+      <h3>验收</h3>
+      <pre><code>go run ./chapters/chapter01/work/profile</code></pre>
+    </section>
+
+    <section>
+      <h2><span class="level">基础</span> 作业 2：控制流和 switch</h2>
+      <p>实现一个 HTTP 状态码分类函数。</p>
+      <pre><code>func ClassifyHTTPStatus(code int) string</code></pre>
+      <h3>要求</h3>
+      <ul>
+        <li>使用无表达式 <code>switch</code>。</li>
+        <li>2xx 返回 <code>success</code>，3xx 返回 <code>redirect</code>，4xx 返回 <code>client_error</code>，5xx 返回 <code>server_error</code>。</li>
+        <li>其他返回 <code>unknown</code>。</li>
+        <li>写表驱动测试。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="level">基础</span> 作业 3：slice 所有权</h2>
+      <p>实现函数 <code>TopN</code>，返回分数最高的 N 个值，但不能修改调用方传入的 slice。</p>
+      <pre><code>func TopN(scores []int, n int) []int</code></pre>
+      <h3>要求</h3>
+      <ul>
+        <li>返回降序结果。</li>
+        <li>如果 n 大于长度，返回全部。</li>
+        <li>必须复制输入 slice 后再排序。</li>
+        <li>测试要证明原始 slice 没被修改。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="level">进阶</span> 作业 4：map 稳定输出</h2>
+      <p>实现函数把 map 转成稳定顺序的 <code>key=value</code> 字符串。</p>
+      <pre><code>func FormatLabels(labels map[string]string) string</code></pre>
+      <h3>要求</h3>
+      <ul>
+        <li>按 key 字典序排序。</li>
+        <li>空 map 返回空字符串。</li>
+        <li>输出形如 <code>env=prod,region=cn,service=agent</code>。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="level">进阶</span> 作业 5：扩展任务管理 CLI</h2>
+      <p>基于 <code>chapters/chapter01/examples/taskctl</code> 增加两个命令。</p>
+      <div class="grid">
+        <div class="box">
+          <h3><code>delete &lt;id&gt;</code></h3>
+          <p>删除指定任务。不存在时返回可用 <code>errors.Is(err, ErrNotFound)</code> 判断的错误。</p>
+        </div>
+        <div class="box">
+          <h3><code>rename &lt;id&gt; &lt;title&gt;</code></h3>
+          <p>修改任务标题。空标题复用 <code>ErrEmptyTitle</code>。</p>
+        </div>
+      </div>
+      <h3>要求</h3>
+      <ul>
+        <li>业务逻辑写在 <code>task</code> 包，不要堆在 <code>main.go</code>。</li>
+        <li>内存存储和文件存储都要支持。</li>
+        <li>补充单元测试。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="level">进阶</span> 作业 6：配置解析器扩展</h2>
+      <p>扩展 <code>examples/config</code>，新增字段 <code>log_level</code>。</p>
+      <h3>要求</h3>
+      <ul>
+        <li>允许值：<code>debug</code>、<code>info</code>、<code>warn</code>、<code>error</code>。</li>
+        <li>默认值为 <code>info</code>。</li>
+        <li>非法值要包装 <code>ErrInvalidConfig</code>。</li>
+        <li>写测试覆盖默认值和非法值。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="level plus">挑战</span> 作业 7：泛型 Stack</h2>
+      <p>实现 <code>Stack[T any]</code>。</p>
+      <pre><code>type Stack[T any] struct { ... }
+
+func (s *Stack[T]) Push(v T)
+func (s *Stack[T]) Pop() (T, bool)
+func (s *Stack[T]) Peek() (T, bool)
+func (s *Stack[T]) Len() int</code></pre>
+      <h3>要求</h3>
+      <ul>
+        <li>空栈 <code>Pop</code> 和 <code>Peek</code> 返回零值和 false。</li>
+        <li>写表驱动测试。</li>
+        <li>解释为什么 receiver 应该用指针。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="level plus">挑战</span> 作业 8：代码审查重写</h2>
+      <p>下面代码像很多从其他语言迁移来的 Go。请指出问题并重写。</p>
+      <pre><code>func Process(items []string) string {
+    result := ""
+    for i := 0; i &lt; len(items); i++ {
+        if items[i] == "" {
+            panic("empty")
+        }
+        result = result + items[i] + ","
+    }
+    return result
+}</code></pre>
+      <h3>要求</h3>
+      <ul>
+        <li>不要 panic 表达普通输入错误。</li>
+        <li>使用 <code>range</code>。</li>
+        <li>避免循环字符串拼接。</li>
+        <li>返回 <code>(string, error)</code>。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>最终验收</h2>
+      <pre><code>go test ./...
+go vet ./...
+go run ./chapters/chapter01/examples/basics
+go run ./chapters/chapter01/examples/taskctl add "完成第一章作业"
+go run ./chapters/chapter01/examples/taskctl list</code></pre>
+    </section>
+  </main>
+</body>
+</html>

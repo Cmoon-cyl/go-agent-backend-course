@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Go Agent 后端开发课程</title>
+  <style>
+    :root {
+      --ink: #17202a;
+      --muted: #647282;
+      --line: #dce4ee;
+      --paper: #f5f8fb;
+      --blue: #145ea8;
+      --green: #13795b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(rgba(245, 248, 251, .92), rgba(245, 248, 251, .98)),
+        radial-gradient(circle at 78% 22%, rgba(20, 94, 168, .18), transparent 34%),
+        radial-gradient(circle at 18% 70%, rgba(19, 121, 91, .16), transparent 30%),
+        var(--paper);
+      line-height: 1.72;
+    }
+    main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 60px 0; }
+    h1 { margin: 0; max-width: 900px; font-size: clamp(2.3rem, 5vw, 5rem); line-height: 1.06; letter-spacing: 0; }
+    .lead { max-width: 780px; color: var(--muted); font-size: 1.14rem; margin: 20px 0 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 40px; }
+    a.button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      background: #fff;
+      font-weight: 700;
+    }
+    a.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      min-height: 170px;
+      box-shadow: 0 18px 42px rgba(23, 32, 42, .07);
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.18rem; }
+    .card p { margin: 0; color: var(--muted); }
+    .status { display: inline-block; margin-bottom: 12px; color: var(--green); font-weight: 800; }
+    pre { margin-top: 28px; background: #101820; color: #e6edf3; padding: 16px; border-radius: 8px; overflow-x: auto; border: 1px solid #26384a; }
+    code { font-family: "Cascadia Code", Consolas, monospace; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } main { padding: 42px 0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="status">CMoon 定制课程 / Go + Agent 后端</span>
+    <h1>从零 Go 到 Agent 后端工程能力</h1>
+    <p class="lead">
+      这套课程按章节组织，每章都有中文 HTML 深度讲义、可运行代码、循序渐进作业、答案讲解和验收命令。当前已完成第 1 章：Go 完整语法与语言模型。
+    </p>
+    <div class="actions">
+      <a class="button primary" href="chapters/chapter01/chapter01-go-syntax-and-language-model.html">进入第 1 章</a>
+      <a class="button" href="chapters/chapter01/assignments/chapter01-practice.html">查看第 1 章作业</a>
+      <a class="button" href="chapters/chapter01/assignments/chapter01-solutions.html">查看答案讲解</a>
+    </div>
+    <div class="grid">
+      <section class="card">
+        <h2>深度语法讲义</h2>
+        <p>覆盖 Go 的声明、导入、类型系统、控制流、格式化、集合、接口、错误、泛型和工程踩坑点。</p>
+      </section>
+      <section class="card">
+        <h2>后端实战经验</h2>
+        <p>围绕配置、CLI、存储接口、错误链、可测试设计和大型团队代码审查习惯展开。</p>
+      </section>
+      <section class="card">
+        <h2>面向 Agent 后端</h2>
+        <p>后续章节会进入并发、Hertz、Kitex、CloudWeGo Eino、Go/Python 协作和 Agent runtime。</p>
+      </section>
+    </div>
+    <pre><code>go test ./...
+go run ./chapters/chapter01/examples/basics
+go run ./chapters/chapter01/examples/taskctl add "学习 slice"
+go run ./chapters/chapter01/examples/taskctl list</code></pre>
+  </main>
+</body>
+</html>
